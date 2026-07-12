@@ -124,6 +124,21 @@ function GeodesicShell({ currentStage }: { currentStage: number }) {
   );
 }
 
+import { CameraDirector } from "@/lib/camera-director";
+
+function CameraDirectorController() {
+  const { camera } = useThree();
+
+  useEffect(() => {
+    CameraDirector.registerCamera(camera);
+    return () => {
+      CameraDirector.unregisterCamera();
+    };
+  }, [camera]);
+
+  return null;
+}
+
 export default function WorldCanvas({ currentStage }: { currentStage: number }) {
   const [isMobile, setIsMobile] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -147,6 +162,7 @@ export default function WorldCanvas({ currentStage }: { currentStage: number }) 
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={1.5} />
+        <CameraDirectorController />
         <BackgroundParticles currentStage={currentStage} />
         <GeodesicShell currentStage={currentStage} />
       </Canvas>

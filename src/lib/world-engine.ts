@@ -4,6 +4,7 @@ import {
   type LocationMetadata,
   type WorldState,
 } from "./world";
+import { CameraDirector } from "./camera-director";
 
 export type WorldEventType =
   | "LOCATION_ENTER"
@@ -34,7 +35,6 @@ export class WorldEngine {
     }, 0);
   }
 
-  // State state updater helper
   private updateState(updater: (prev: WorldState) => Partial<WorldState>) {
     const nextState = {
       ...this.state,
@@ -46,7 +46,6 @@ export class WorldEngine {
     }
   }
 
-  // Getters
   public getCurrentLocation(): LocationMetadata | undefined {
     return getLocationBySlug(this.state.currentLocation);
   }
@@ -59,7 +58,6 @@ export class WorldEngine {
     return { ...this.state };
   }
 
-  // Event Pub/Sub
   public addEventListener(event: WorldEventType, callback: WorldEventListener) {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, new Set());
@@ -81,7 +79,6 @@ export class WorldEngine {
     });
   }
 
-  // Preloading System
   public preloadLocation(slug: string) {
     if (this.preloadedLocations.has(slug)) return;
 
@@ -90,7 +87,6 @@ export class WorldEngine {
 
     this.preloadedLocations.add(slug);
     
-    // Lifecycle invoke placeholder
     if (location.onPreload) {
       location.onPreload();
     }
@@ -102,26 +98,25 @@ export class WorldEngine {
     const location = getLocationBySlug(currentSlug);
     if (!location) return;
 
-    // Preload next and adjacent locations defined in scene graph
     location.nextLocations.forEach((nextSlug) => this.preloadLocation(nextSlug));
     location.previousLocations.forEach((prevSlug) => this.preloadLocation(prevSlug));
   }
 
-  // Transition Lifecycle Actions
+  // Promise-based Scene Transition Pipeline
   public async changeLocation(destinationSlug: string) {
     const currentLocation = this.getCurrentLocation();
     const destination = getLocationBySlug(destinationSlug);
 
     if (!destination || destinationSlug === this.state.currentLocation) return;
 
-    // 1. Lock state & start transitions
+    // 1. HUD lock: Set transitionInProgress = true
     this.updateState(() => ({ transitionInProgress: true }));
     this.dispatchEvent("TRANSITION_STARTED", {
       from: this.state.currentLocation,
       to: destinationSlug,
     });
 
-    // 2. Trigger exit lifecycle on active location
+    // 2. Location Exit: Trigger onExit callback
     if (currentLocation) {
       this.dispatchEvent("LOCATION_EXIT", currentLocation);
       if (currentLocation.onExit) {
@@ -129,10 +124,30 @@ export class WorldEngine {
       }
     }
 
-    // 3. Simulate short exit phase timing delay (milestone placeholder)
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    // 3. Asset Preloading: Preload destination adjacent nodes during camera movement
+    this.preloadAdjacentLocations(destinationSlug);
 
-    // 4. Update core state variables
+    // 4. Camera movement: Delegate transition type execution to CameraDirector
+    try {
+      const transitionType = destination.transitionType;
+      if (transitionType === "orbit") {
+        await CameraDirector.orbit(destination);
+      } else if (transitionType === "zoom") {
+        await CameraDirector.zoom(destination);
+      } else if (transitionType === "portal") {
+        await CameraDirector.portal(destination);
+      } else if (transitionType === "fade") {
+        await CameraDirector.fade(destination);
+      } else {
+        await CameraDirector.flyTo(destination);
+      }
+    } catch (err) {
+      console.error("Camera transition animation failed:", err);
+      // Fallback delay to maintain stability
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+
+    // 5. Scene swap: Update currentLocation and visited registers
     const isNewLocation = !this.state.visitedLocations.includes(destinationSlug);
     const nextVisited = isNewLocation
       ? [...this.state.visitedLocations, destinationSlug]
@@ -156,21 +171,20 @@ export class WorldEngine {
       this.dispatchEvent("MISSION_CHANGED", destination.missionId);
     }
 
-    // 5. Trigger enter lifecycle on destination location
+    // 6. Camera settle: Trigger LOCATION_ENTER event
     this.dispatchEvent("LOCATION_ENTER", destination);
     if (destination.onEnter) {
       destination.onEnter();
     }
 
-    // 6. Preload new adjacent paths
-    this.preloadAdjacentLocations(destinationSlug);
+    // Short settle buffer
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
-    // 7. Settle transitions
+    // 7. HUD unlock: Set transitionInProgress = false
     this.updateState(() => ({ transitionInProgress: false }));
     this.dispatchEvent("TRANSITION_FINISHED", destination);
   }
 
-  // Manual lifecycle triggers for future milestones
   public enterLocation(slug: string) {
     const loc = getLocationBySlug(slug);
     if (loc && loc.onEnter) {
