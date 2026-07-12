@@ -19,6 +19,11 @@ export interface LocationMetadata {
   nextLocations: string[];
   isUnlocked: boolean;
   order: number;
+  onEnter?: () => void;
+  onExit?: () => void;
+  onPreload?: () => void;
+  onDispose?: () => void;
+  onMissionComplete?: () => void;
 }
 
 export const SCENE_REGISTRY: LocationMetadata[] = [
