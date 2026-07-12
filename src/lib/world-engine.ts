@@ -4,7 +4,7 @@ import {
   type LocationMetadata,
   type WorldState,
 } from "./world";
-import { CameraDirector } from "./camera-director";
+import { ExperienceDirector } from "./experience-director";
 
 export type WorldEventType =
   | "LOCATION_ENTER"
@@ -102,7 +102,7 @@ export class WorldEngine {
     location.previousLocations.forEach((prevSlug) => this.preloadLocation(prevSlug));
   }
 
-  // Promise-based Scene Transition Pipeline
+  // Promise-based Scene Transition Pipeline orchestrated by ExperienceDirector
   public async changeLocation(destinationSlug: string) {
     const currentLocation = this.getCurrentLocation();
     const destination = getLocationBySlug(destinationSlug);
@@ -124,25 +124,14 @@ export class WorldEngine {
       }
     }
 
-    // 3. Asset Preloading: Preload destination adjacent nodes during camera movement
+    // 3. Asset Preloading: Preload destination adjacent nodes during travel
     this.preloadAdjacentLocations(destinationSlug);
 
-    // 4. Camera movement: Delegate transition type execution to CameraDirector
+    // 4. Delegate transition pipeline coordination to the ExperienceDirector
     try {
-      const transitionType = destination.transitionType;
-      if (transitionType === "orbit") {
-        await CameraDirector.orbit(destination);
-      } else if (transitionType === "zoom") {
-        await CameraDirector.zoom(destination);
-      } else if (transitionType === "portal") {
-        await CameraDirector.portal(destination);
-      } else if (transitionType === "fade") {
-        await CameraDirector.fade(destination);
-      } else {
-        await CameraDirector.flyTo(destination);
-      }
+      await ExperienceDirector.changeLocation(currentLocation, destination);
     } catch (err) {
-      console.error("Camera transition animation failed:", err);
+      console.error("Experience Director transition failed:", err);
       // Fallback delay to maintain stability
       await new Promise((resolve) => setTimeout(resolve, 800));
     }

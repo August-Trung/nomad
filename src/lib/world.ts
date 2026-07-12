@@ -24,6 +24,18 @@ export interface LocationMetadata {
   onPreload?: () => void;
   onDispose?: () => void;
   onMissionComplete?: () => void;
+
+  // Milestone 5: Extended Experience Metadata
+  lightingPreset: string;
+  particlePreset: string;
+  soundscape: string;
+  weather: string;
+  fogDensity: number;
+  entryAnimation: string;
+  exitAnimation: string;
+  nomadSpawnPoint: [number, number, number];
+  nomadBehavior: string;
+  sceneScale: number;
 }
 
 export const SCENE_REGISTRY: LocationMetadata[] = [
@@ -48,6 +60,16 @@ export const SCENE_REGISTRY: LocationMetadata[] = [
     nextLocations: ["journey-map"],
     isUnlocked: true,
     order: 0,
+    lightingPreset: "dim-ambient",
+    particlePreset: "galaxy-drift",
+    soundscape: "space-wind-loop",
+    weather: "grid-spark",
+    fogDensity: 0.01,
+    entryAnimation: "zoom-in-fade",
+    exitAnimation: "fade-out",
+    nomadSpawnPoint: [0, 0, 0],
+    nomadBehavior: "avatar-default",
+    sceneScale: 1.0,
   },
   {
     id: 1,
@@ -70,6 +92,16 @@ export const SCENE_REGISTRY: LocationMetadata[] = [
     nextLocations: ["tech-lab"],
     isUnlocked: true,
     order: 1,
+    lightingPreset: "timeline-spotlight",
+    particlePreset: "linear-stream",
+    soundscape: "sonar-pulse-loop",
+    weather: "laser-beams",
+    fogDensity: 0.015,
+    entryAnimation: "slide-horizontal",
+    exitAnimation: "slide-fade",
+    nomadSpawnPoint: [-2, 0, 0],
+    nomadBehavior: "analytical-thinker",
+    sceneScale: 1.0,
   },
   {
     id: 2,
@@ -92,6 +124,16 @@ export const SCENE_REGISTRY: LocationMetadata[] = [
     nextLocations: ["project-vault"],
     isUnlocked: true,
     order: 2,
+    lightingPreset: "industrial-console",
+    particlePreset: "binary-fall",
+    soundscape: "compiler-fans-loop",
+    weather: "electric-static",
+    fogDensity: 0.02,
+    entryAnimation: "console-boot",
+    exitAnimation: "console-shutdown",
+    nomadSpawnPoint: [0, 0, 0],
+    nomadBehavior: "coding-terminal",
+    sceneScale: 1.0,
   },
   {
     id: 3,
@@ -114,6 +156,16 @@ export const SCENE_REGISTRY: LocationMetadata[] = [
     nextLocations: ["memory-library"],
     isUnlocked: true,
     order: 3,
+    lightingPreset: "dramatic-contrast",
+    particlePreset: "cyber-snow",
+    soundscape: "traffic-hum-loop",
+    weather: "grid-rain",
+    fogDensity: 0.025,
+    entryAnimation: "vault-unlock",
+    exitAnimation: "vault-lock",
+    nomadSpawnPoint: [0, 0, -4],
+    nomadBehavior: "debugging-magnifier",
+    sceneScale: 1.0,
   },
   {
     id: 4,
@@ -136,6 +188,16 @@ export const SCENE_REGISTRY: LocationMetadata[] = [
     nextLocations: ["signal-tower"],
     isUnlocked: true,
     order: 4,
+    lightingPreset: "soft-violet-glow",
+    particlePreset: "floating-wisps",
+    soundscape: "soft-rain-loop",
+    weather: "rain-relax",
+    fogDensity: 0.03,
+    entryAnimation: "book-open",
+    exitAnimation: "book-close",
+    nomadSpawnPoint: [2, 0, 0],
+    nomadBehavior: "reading-book",
+    sceneScale: 1.0,
   },
   {
     id: 5,
@@ -158,6 +220,16 @@ export const SCENE_REGISTRY: LocationMetadata[] = [
     nextLocations: ["portal"],
     isUnlocked: true,
     order: 5,
+    lightingPreset: "hero-beam",
+    particlePreset: "aurora-rise",
+    soundscape: "wind-howl-loop",
+    weather: "rising-sparks",
+    fogDensity: 0.005,
+    entryAnimation: "triumphant-reveal",
+    exitAnimation: "pan-down-fade",
+    nomadSpawnPoint: [0, 2, 0],
+    nomadBehavior: "celebrate-success",
+    sceneScale: 1.0,
   },
   {
     id: 6,
@@ -180,6 +252,16 @@ export const SCENE_REGISTRY: LocationMetadata[] = [
     nextLocations: [],
     isUnlocked: true,
     order: 6,
+    lightingPreset: "warm-campfire",
+    particlePreset: "rising-embers",
+    soundscape: "guitar-campfire-loop",
+    weather: "starry-sky",
+    fogDensity: 0.012,
+    entryAnimation: "portal-warp-in",
+    exitAnimation: "portal-warp-out",
+    nomadSpawnPoint: [0, 0, 0],
+    nomadBehavior: "sleeping-camp",
+    sceneScale: 1.0,
   },
 ];
 
