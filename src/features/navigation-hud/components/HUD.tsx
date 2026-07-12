@@ -11,25 +11,30 @@ import {
   Flame,
   Terminal,
 } from "lucide-react";
+import { SCENE_REGISTRY } from "@/lib/world";
 
 interface HUDProps {
   currentStage: number;
   onStageSelect: (stageIndex: number) => void;
 }
 
-const STAGES = [
-  { name: "Home Base", icon: Home, coords: "SEC-01 // HOME_BASE" },
-  { name: "Journey Map", icon: Map, coords: "SEC-02 // JOURNEY_MAP" },
-  { name: "Tech Lab", icon: Cpu, coords: "SEC-03 // TECH_LAB" },
-  { name: "Project City", icon: FolderGit2, coords: "SEC-04 // PROJECT_CITY" },
-  { name: "Journal Forest", icon: BookOpen, coords: "SEC-05 // JOURNAL_FOREST" },
-  { name: "Summit", icon: Trophy, coords: "SEC-06 // SUMMIT_POINT" },
-  { name: "Contact Camp", icon: Flame, coords: "SEC-07 // CONTACT_CAMP" },
-];
+// Icon mapper utility
+const ICON_MAP: Record<string, React.ComponentType<any>> = {
+  Home,
+  Map,
+  Cpu,
+  FolderGit2,
+  BookOpen,
+  Trophy,
+  Flame,
+};
 
 export default function HUD({ currentStage, onStageSelect }: HUDProps) {
   const [typedCoords, setTypedCoords] = useState("");
-  const targetCoords = STAGES[currentStage]?.coords || "";
+
+  // Map the current stage index to the corresponding registry coordinates log format
+  const location = SCENE_REGISTRY[currentStage] || SCENE_REGISTRY[0];
+  const targetCoords = `SEC-0${location.id + 1} // ${location.slug.toUpperCase().replace(/-/g, "_")}`;
 
   // Dynamic coordinates typing effect
   useEffect(() => {
@@ -77,8 +82,8 @@ export default function HUD({ currentStage, onStageSelect }: HUDProps) {
       <div className="flex flex-col md:flex-row justify-between items-end gap-4 w-full">
         {/* Bottom Left: Journey Dashboard Controllers */}
         <div className="pointer-events-auto flex items-center gap-2 bg-background/40 backdrop-blur-lg border border-border p-2 md:p-3 rounded-xl shadow-glow overflow-x-auto max-w-full">
-          {STAGES.map((stage, idx) => {
-            const Icon = stage.icon;
+          {SCENE_REGISTRY.map((loc, idx) => {
+            const Icon = ICON_MAP[loc.iconName] || Home;
             const isActive = currentStage === idx;
             return (
               <button
@@ -89,12 +94,12 @@ export default function HUD({ currentStage, onStageSelect }: HUDProps) {
                     ? "bg-primary/20 border-primary text-primary shadow-glow"
                     : "bg-surface/50 border-border text-muted hover:border-primary/50 hover:text-text"
                 }`}
-                title={stage.name}
+                title={loc.title}
               >
                 <Icon className="w-4 h-4 md:w-5 h-5" />
                 {/* Floating tooltip */}
                 <span className="absolute bottom-full mb-2 bg-surface border border-border text-[10px] px-2 py-1 rounded text-text font-sans opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 whitespace-nowrap z-50">
-                  {stage.name}
+                  {loc.title}
                 </span>
               </button>
             );
